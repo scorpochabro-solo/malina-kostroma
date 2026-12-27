@@ -15,9 +15,10 @@
   <meta property="og:image" content="https://scorpochabro-solo.github.io/malina-kostroma/images/hero.webp">
   <meta property="og:image:alt" content="Глянцевый красный маникюр в цвет спелой малины">
   <link rel="icon" type="image/svg+xml" href="./berry.svg">
-  <link rel="preload" href="./images/hero.webp" as="image" fetchpriority="high">
-  <script type="module" crossorigin src="./assets/index-pWPFJ13_.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DmU8C-n9.css">
+  <link rel="preload" as="image" type="image/avif" imagesrcset="./images/hero-640.avif 640w, ./images/hero-960.avif 960w, ./images/hero-1254.avif 1254w" imagesizes="(max-width: 700px) min(122vw, 61svh), (max-aspect-ratio: 6/5) min(80vw, 72svh), min(62vw, 110svh)" fetchpriority="high">
+  <script type="module" crossorigin src="./assets/index-CqDF2niX.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/images-BEFriMHT.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-DvPJXJia.css">
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -71,6 +72,7 @@
       <a href="#palette">Палитра</a>
       <a href="#gallery">Галерея</a>
       <a href="#studio">О студии</a>
+      <a href="./reviews/">Отзывы</a>
       <a href="#contacts">Контакты</a>
     </nav>
     <a class="header-phone" href="tel:+79536472290">
@@ -82,14 +84,23 @@
   <main>
     <section class="hero" id="home" aria-labelledby="home-title" aria-roledescription="Карусель">
       <div class="hero-photos">
-        <div class="scene is-active" data-look="Малина">
-          <img class="hero-photo" src="./images/hero.webp" width="1254" height="1254" alt="Малиновый маникюр в тон свежей ягоде" fetchpriority="high" draggable="false">
+        <div class="scene is-active" data-look="Малиновый глянец">
+          <picture>
+            <source type="image/avif" srcset="images/hero-640.avif 640w, images/hero-960.avif 960w, images/hero-1254.avif 1254w" sizes="(max-width: 700px) min(122vw, 61svh), (max-aspect-ratio: 6/5) min(80vw, 72svh), min(62vw, 110svh)">
+            <img class="hero-photo" src="./images/hero.webp" width="1254" height="1254" alt="Малиновый маникюр в тон свежей ягоде" fetchpriority="high" draggable="false">
+          </picture>
         </div>
         <div class="scene scene-cream" data-look="Белая орхидея" aria-hidden="true">
-          <img class="hero-photo" src="./images/orchid.webp" width="1254" height="1254" alt="Французский маникюр и белая орхидея" fetchpriority="low" draggable="false">
+          <picture>
+            <source type="image/avif" srcset="images/orchid-640.avif 640w, images/orchid-960.avif 960w, images/orchid-1254.avif 1254w" sizes="(max-width: 700px) min(106vw, 59svh), (max-aspect-ratio: 6/5) min(73vw, 66svh), min(54vw, 105svh)">
+            <img class="hero-photo" src="./images/orchid.webp" width="1254" height="1254" alt="Французский маникюр и белая орхидея" loading="lazy" decoding="async" draggable="false">
+          </picture>
         </div>
         <div class="scene scene-lilac" data-look="Тёмная вишня" aria-hidden="true">
-          <img class="hero-photo" src="./images/cherry.webp" width="1254" height="1254" alt="Глубокое винное покрытие в цвет спелой вишни" fetchpriority="low" draggable="false">
+          <picture>
+            <source type="image/avif" srcset="images/cherry-640.avif 640w, images/cherry-960.avif 960w, images/cherry-1254.avif 1254w" sizes="(max-width: 700px) min(114vw, 57svh), (max-aspect-ratio: 6/5) min(76vw, 67svh), min(58vw, 106svh)">
+            <img class="hero-photo" src="./images/cherry.webp" width="1254" height="1254" alt="Глубокое винное покрытие в цвет спелой вишни" loading="lazy" decoding="async" draggable="false">
+          </picture>
         </div>
       </div>
       <div class="hero-content">
@@ -101,10 +112,18 @@
         <a href="#contacts" class="button" data-book>Записаться онлайн<svg aria-hidden="true"><use href="#diagonal"/></svg></a>
       </div>
       <div class="hero-control">
-        <button class="circle previous" aria-label="Предыдущий образ"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-        <button class="circle next" aria-label="Следующий образ"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-        <div class="counter" aria-hidden="true"><span>01</span><i></i>03</div>
-        <span class="sr-only" aria-live="polite" id="current-look">Малина, 1 из 3</span>
+        <div class="looks" role="group" aria-label="Выбрать образ">
+          <button class="look" aria-pressed="true" aria-label="Малиновый глянец">
+            <img src="./images/hero-mini.webp" width="192" height="192" alt="" draggable="false">
+          </button>
+          <button class="look" aria-pressed="false" aria-label="Белая орхидея">
+            <img src="./images/orchid-mini.webp" width="192" height="192" alt="" draggable="false">
+          </button>
+          <button class="look" aria-pressed="false" aria-label="Тёмная вишня">
+            <img src="./images/cherry-mini.webp" width="192" height="192" alt="" draggable="false">
+          </button>
+        </div>
+        <span id="current-look" aria-live="polite" aria-atomic="true">Малиновый глянец</span>
       </div>
       <a class="scroll-seal" href="#services" aria-label="Листайте вниз, к услугам">
         <svg viewBox="0 0 120 120" class="ring-type" aria-hidden="true">
@@ -121,7 +140,10 @@
       <div class="service-lead">
         <h2 id="services-title" class="reveal">Услуги <em>и цены</em></h2>
         <div class="service-photo picture">
-          <img src="./images/salon.webp" loading="lazy" decoding="async" alt="Мастер наносит тонкой кистью малиновое покрытие" width="1122" height="1402">
+          <picture>
+            <source type="image/avif" srcset="images/salon-480.avif 480w, images/salon-760.avif 760w, images/salon-1122.avif 1122w" sizes="(max-width: 700px) 90vw, 38vw">
+            <img src="./images/salon.webp" loading="lazy" decoding="async" alt="Мастер наносит тонкой кистью малиновое покрытие" width="1122" height="1402">
+          </picture>
         </div>
       </div>
       <div class="service-body">
@@ -251,27 +273,45 @@
       </div>
       <div class="gallery-track" aria-label="Подборка идей" role="group">
         <a class="idea" href="./images/silk.webp" data-shape="Миндаль" data-description="Красная линия по краю и маленькое сердце на нюдовой базе.">
-          <div class="idea-image"><img src="./images/silk.webp" alt="Красная линия по краю и маленькое сердце на нюдовой базе." loading="lazy" decoding="async" width="1122" height="1402"></div>
+          <div class="idea-image"><picture>
+            <source type="image/avif" srcset="images/silk-480.avif 480w, images/silk-760.avif 760w, images/silk-1122.avif 1122w" sizes="(max-width: 700px) 68vw, (max-width: 920px) 37vw, (max-width: 1100px) 31vw, 26vw">
+            <img src="./images/silk.webp" alt="Красная линия по краю и маленькое сердце на нюдовой базе." loading="lazy" decoding="async" width="1122" height="1402">
+          </picture></div>
           <span>Тонкий френч<svg aria-hidden="true"><use href="#diagonal"/></svg></span>
         </a>
         <a class="idea" href="./images/ruby.webp" data-shape="Мягкий квадрат" data-description="Плотный красный цвет и зеркальный блеск на коротких ногтях.">
-          <div class="idea-image"><img src="./images/ruby.webp" alt="Плотный красный цвет и зеркальный блеск на коротких ногтях." loading="lazy" decoding="async" width="1122" height="1402"></div>
+          <div class="idea-image"><picture>
+            <source type="image/avif" srcset="images/ruby-480.avif 480w, images/ruby-760.avif 760w, images/ruby-1122.avif 1122w" sizes="(max-width: 700px) 68vw, (max-width: 920px) 37vw, (max-width: 1100px) 31vw, 26vw">
+            <img src="./images/ruby.webp" alt="Плотный красный цвет и зеркальный блеск на коротких ногтях." loading="lazy" decoding="async" width="1122" height="1402">
+          </picture></div>
           <span>Алый глянец<svg aria-hidden="true"><use href="#diagonal"/></svg></span>
         </a>
         <a class="idea" href="./images/glaze.webp" data-shape="Мягкий квадрат" data-description="Полупрозрачная молочная база с перламутровой втиркой.">
-          <div class="idea-image"><img src="./images/glaze.webp" alt="Полупрозрачная молочная база с перламутровой втиркой." loading="lazy" decoding="async" width="1122" height="1402"></div>
+          <div class="idea-image"><picture>
+            <source type="image/avif" srcset="images/glaze-480.avif 480w, images/glaze-760.avif 760w, images/glaze-1122.avif 1122w" sizes="(max-width: 700px) 68vw, (max-width: 920px) 37vw, (max-width: 1100px) 31vw, 26vw">
+            <img src="./images/glaze.webp" alt="Полупрозрачная молочная база с перламутровой втиркой." loading="lazy" decoding="async" width="1122" height="1402">
+          </picture></div>
           <span>Жемчужный свет<svg aria-hidden="true"><use href="#diagonal"/></svg></span>
         </a>
         <a class="idea" href="./images/velvet.webp" data-shape="Овал" data-description="Магнитное покрытие с розовым бликом на тёмно-сливовой основе.">
-          <div class="idea-image"><img src="./images/velvet.webp" alt="Магнитное покрытие с розовым бликом на тёмно-сливовой основе." loading="lazy" decoding="async" width="1122" height="1402"></div>
+          <div class="idea-image"><picture>
+            <source type="image/avif" srcset="images/velvet-480.avif 480w, images/velvet-760.avif 760w, images/velvet-1122.avif 1122w" sizes="(max-width: 700px) 68vw, (max-width: 920px) 37vw, (max-width: 1100px) 31vw, 26vw">
+            <img src="./images/velvet.webp" alt="Магнитное покрытие с розовым бликом на тёмно-сливовой основе." loading="lazy" decoding="async" width="1122" height="1402">
+          </picture></div>
           <span>Сливовый шёлк<svg aria-hidden="true"><use href="#diagonal"/></svg></span>
         </a>
         <a class="idea" href="./images/berry.webp" data-shape="Овал" data-description="Две крошечные вишни на полупрозрачном розовом покрытии.">
-          <div class="idea-image"><img src="./images/berry.webp" alt="Две крошечные вишни на полупрозрачном розовом покрытии." loading="lazy" decoding="async" width="1122" height="1402"></div>
+          <div class="idea-image"><picture>
+            <source type="image/avif" srcset="images/berry-480.avif 480w, images/berry-760.avif 760w, images/berry-1122.avif 1122w" sizes="(max-width: 700px) 68vw, (max-width: 920px) 37vw, (max-width: 1100px) 31vw, 26vw">
+            <img src="./images/berry.webp" alt="Две крошечные вишни на полупрозрачном розовом покрытии." loading="lazy" decoding="async" width="1122" height="1402">
+          </picture></div>
           <span>Вишни на розовом<svg aria-hidden="true"><use href="#diagonal"/></svg></span>
         </a>
         <a class="idea" href="./images/chrome.webp" data-shape="Миндаль" data-description="Рельефные линии из серебристого хрома на естественной базе.">
-          <div class="idea-image"><img src="./images/chrome.webp" alt="Рельефные линии из серебристого хрома на естественной базе." loading="lazy" decoding="async" width="1122" height="1402"></div>
+          <div class="idea-image"><picture>
+            <source type="image/avif" srcset="images/chrome-480.avif 480w, images/chrome-760.avif 760w, images/chrome-1122.avif 1122w" sizes="(max-width: 700px) 68vw, (max-width: 920px) 37vw, (max-width: 1100px) 31vw, 26vw">
+            <img src="./images/chrome.webp" alt="Рельефные линии из серебристого хрома на естественной базе." loading="lazy" decoding="async" width="1122" height="1402">
+          </picture></div>
           <span>Жидкое серебро<svg aria-hidden="true"><use href="#diagonal"/></svg></span>
         </a>
       </div>
@@ -279,14 +319,20 @@
 
     <section class="studio" id="studio" aria-labelledby="studio-title">
       <div class="studio-portrait picture">
-        <img src="./images/portrait.webp" alt="Улыбка и глянцевый маникюр ягодного оттенка" width="1122" height="1402" loading="lazy" decoding="async">
+        <picture>
+          <source type="image/avif" srcset="images/portrait-480.avif 480w, images/portrait-760.avif 760w, images/portrait-1122.avif 1122w" sizes="(max-width: 700px) 100vw, 50vw">
+          <img src="./images/portrait.webp" alt="Улыбка и глянцевый маникюр ягодного оттенка" width="1122" height="1402" loading="lazy" decoding="async">
+        </picture>
       </div>
       <div class="studio-copy">
         <svg class="studio-berry" aria-hidden="true"><use href="#berry"/></svg>
         <h2 id="studio-title" class="reveal">Время<br><em>для себя</em></h2>
         <p>«Малина» — две студии красоты в&nbsp;Костроме. Можно заглянуть за&nbsp;привычным нюдом или принести целую папку идей. За&nbsp;чашкой кофе выберем форму, длину и&nbsp;оттенок.</p>
         <p>А если хочется самой стать мастером, в&nbsp;нашей школе есть курсы по&nbsp;маникюру, оформлению бровей и&nbsp;ресниц.</p>
-        <a class="text-link" href="https://vk.com/wall-197354766_1705" target="_blank" rel="noopener noreferrer">Расписание курсов<svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+        <div class="studio-actions">
+          <a class="button" href="./reviews/">Оставить отзыв<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="text-link" href="https://vk.com/wall-197354766_1705" target="_blank" rel="noopener noreferrer">Расписание курсов<svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+        </div>
       </div>
     </section>
 
@@ -303,7 +349,7 @@
         </div>
         <div class="address">
           <h3>Профсоюзная, 18Б</h3>
-          <a class="text-link map" href="https://yandex.ru/maps/7/kostroma/?text=Кострома%2C%20Профсоюзная%2C%2018Б%20Малина" target="_blank" rel="noopener noreferrer" aria-label="Профсоюзная, 18Б на карте">На карте<svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+          <a class="text-link map" href="https://yandex.ru/maps/org/malina/80947711455/" target="_blank" rel="noopener noreferrer" aria-label="Профсоюзная, 18Б на карте">На карте<svg aria-hidden="true"><use href="#diagonal"/></svg></a>
           <a href="https://site.saby.ru/booking/f66aa2f3-8163-4566-8dff-6e979818e389?pointId=19098" class="button" aria-label="Записаться на Профсоюзную" target="_blank" rel="noopener noreferrer">Записаться<svg aria-hidden="true"><use href="#diagonal"/></svg></a>
         </div>
       </div>
@@ -311,7 +357,7 @@
         <a href="tel:+79536472290" class="contact-phone">+7 (953) 647-22-90</a>
         <div class="social">
           <a href="https://vk.com/malinakostroma44" target="_blank" rel="noopener noreferrer">ВКонтакте</a>
-          <a href="https://2gis.ru/kostroma/firm/4785602885143124/tab/reviews" target="_blank" rel="noopener noreferrer">Отзывы в 2ГИС</a>
+          <a href="./reviews/">Оставить отзыв</a>
           <a href="https://taplink.cc/malina_kostroma" target="_blank" rel="noopener noreferrer">Taplink</a>
         </div>
         <a href="#home" class="circle back" aria-label="Наверх"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
