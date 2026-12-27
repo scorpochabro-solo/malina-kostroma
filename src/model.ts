@@ -1,16 +1,17 @@
 import {
-  Color, OrthographicCamera, Scene, SRGBColorSpace, TextureLoader, WebGLRenderer
+  Color, OrthographicCamera, Scene, SRGBColorSpace, Texture, WebGLRenderer
 } from 'three'
 import { gsap } from 'gsap'
 import { motion } from './ui'
 import { makeJar } from './packaging'
 
-export async function createModel(canvas: HTMLCanvasElement, value: string) {
+export async function createModel(canvas: HTMLCanvasElement, value: string, artwork: HTMLImageElement) {
   const box = canvas.parentElement!
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
   if (!context) throw new Error('В этом браузере нет WebGL 2')
-  const label = await new TextureLoader().loadAsync(import.meta.env.BASE_URL + 'images/label.webp')
+  const label = new Texture(artwork)
   label.colorSpace = SRGBColorSpace
+  label.needsUpdate = true
   const renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: true })
   renderer.setClearColor(0, 0)
   renderer.debug.onShaderError = (gl, program, vertex, fragment) => {

@@ -88,6 +88,7 @@ async function completeFlow(mobile) {
   try {
     const fetched = await page.evaluate(() => performance.getEntriesByType('resource')
       .map(entry => new URL(entry.name).pathname.split('/').pop()))
+    assert.ok(!fetched.some(name => /^(label\.webp|model-|three-core-)/.test(name)), '3D resources loaded on the cover')
     assert.ok(!fetched.some(name => /^(orchid|cherry)(-\d+)?\.(webp|avif)$/.test(name)), 'Hidden hero images requested too early')
     assert.equal(fetched.filter(name => /^hero(-\d+)?\.(webp|avif)$/.test(name)).length,1)
     await save(page, id + '-cover')
@@ -138,6 +139,12 @@ async function completeFlow(mobile) {
 
     await go(page, 'palette')
     await page.locator('.model[data-status="ready"]').waitFor()
+    const assets = await page.evaluate(() => performance.getEntriesByType('resource')
+      .map(entry => ({ name: new URL(entry.name).pathname.split('/').pop(), start: entry.startTime, end: entry.responseEnd })))
+    const labels = assets.filter(item => item.name === 'label.webp')
+    const model = assets.find(item => item.name.startsWith('model-'))
+    assert.equal(labels.length, 1)
+    assert.ok(model && labels[0].start <= model.end, 'The jar label should load alongside the model')
     await page.waitForTimeout(1100)
     const canvas = page.locator('#jar')
     const bounds = await canvas.boundingBox()

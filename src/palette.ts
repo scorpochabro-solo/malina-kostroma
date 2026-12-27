@@ -47,9 +47,12 @@ export function palette() {
     observer.disconnect()
     box.dataset.status = 'loading'
     try {
-      const { createModel } = await import('./model')
+      // Decode the label while the 3D module downloads.
+      const artwork = new Image()
+      artwork.src = import.meta.env.BASE_URL + 'images/label.webp'
+      const [{ createModel }] = await Promise.all([import('./model'), artwork.decode()])
       const firstColor = selected.value
-      jar = await createModel(canvas, firstColor)
+      jar = await createModel(canvas, firstColor, artwork)
       if (selected.value !== firstColor) jar.setColor(selected.value)
     } catch (error) {
       console.warn('3D-просмотр недоступен, палитра работает в режиме образцов.', error)
