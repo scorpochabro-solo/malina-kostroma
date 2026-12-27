@@ -1,3 +1,4 @@
+import { decodePhoto } from './images'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
@@ -44,21 +45,55 @@ function onArrows(area: HTMLElement, step: (direction: number) => void) {
 
 export function cover() {
   const slides = all('.scene')
-  const count = find('.counter')
+  const looks = all<HTMLButtonElement>('.look')
   const announcement = find('#current-look')
   let current = 0
+  let requested = 0
   let transition: gsap.core.Timeline | undefined
-  function move(direction: number) {
+
+  function prepare(index: number) {
+    const photo = find<HTMLImageElement>('img', slides[index])
+    if (photo.complete && !photo.naturalWidth && photo.currentSrc) photo.src = photo.src
+    photo.loading = 'eager'
+    return photo
+  }
+
+  async function select(index: number) {
+    if (index === requested) return
+    requested = index
+    announcement.classList.remove('unavailable')
+    for (const look of looks) look.removeAttribute('aria-busy')
+    if (index === current) {
+      announcement.textContent = slides[current].dataset.look!
+      return
+    }
+    const photo = prepare(index)
+    looks[index].setAttribute('aria-busy', 'true')
+    try {
+      await decodePhoto(photo)
+    } catch (error) {
+      if (requested !== index) return
+      console.warn('Не удалось загрузить образ', error)
+      announcement.classList.add('unavailable')
+      announcement.textContent = 'Фото не загрузилось. Нажмите ещё раз.'
+      requested = current
+      return
+    } finally {
+      looks[index].removeAttribute('aria-busy')
+    }
+    // A faster second click or swipe may have overtaken the image request.
+    if (index !== requested || index === current) return
     transition?.progress(1)
     const previous = slides[current]
-    current = (current + direction + slides.length) % slides.length
+    const direction = index - current
+    looks[current].setAttribute('aria-pressed', 'false')
+    current = index
+    looks[current].setAttribute('aria-pressed', 'true')
     const selected = slides[current]
     selected.classList.add('is-active')
     selected.removeAttribute('aria-hidden')
     previous.setAttribute('aria-hidden', 'true')
-    count.style.setProperty('--offset', current * 100 + '%')
-    find('span', count).textContent = pad(current + 1)
-    announcement.textContent = selected.dataset.look + ', ' + (current + 1) + ' из ' + slides.length
+    announcement.textContent = selected.dataset.look!
     find<HTMLMetaElement>('meta[name="theme-color"]').content = getComputedStyle(selected).backgroundColor
     if (motion.matches) {
       previous.classList.remove('is-active')
@@ -78,10 +113,23 @@ export function cover() {
       .fromTo(selected, { clipPath: 'circle(0% at ' + origin + ')' },
         { clipPath: 'circle(165% at ' + origin + ')', duration: .93 })
       .fromTo(find('img', selected), { scale: 1.12 }, { scale: 1, duration: 1.03, ease: 'power3.out' }, 0)
-      .fromTo(find('span', count), { y: 8, opacity: .2 }, { y: 0, opacity: 1, duration: .45 }, 0)
+      .fromTo(announcement, { y: 8, opacity: .2 }, { y: 0, opacity: 1, duration: .45 }, 0)
   }
-  onArrows(find('.hero-control'), move)
-  onSwipe(find('.hero-photos'), move)
+
+  const next = (direction: number) => (requested + direction + slides.length) % slides.length
+  looks.forEach((look, index) => {
+    look.addEventListener('pointerenter', () => prepare(index))
+    look.addEventListener('focus', () => prepare(index))
+    look.addEventListener('click', () => select(index))
+    look.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+      e.preventDefault()
+      const target = e.key === 'Home' ? 0 : e.key === 'End' ? looks.length - 1 : next(e.key === 'ArrowLeft' ? -1 : 1)
+      looks[target].focus({ preventScroll: true })
+      void select(target)
+    })
+  })
+  onSwipe(find('.hero-photos'), direction => select(next(direction)))
 }
 
 function openModal(dialog: HTMLDialogElement) {
@@ -186,7 +234,10 @@ export function gallery() {
   function select(index: number, direction = 0) {
     current = (index + links.length) % links.length
     const link = links[current]
-    const img = find<HTMLImageElement>('img', link).cloneNode() as HTMLImageElement
+    const thumbnail = find<HTMLImageElement>('img', link)
+    const img = thumbnail.cloneNode() as HTMLImageElement
+    media.style.backgroundImage = 'url("' + thumbnail.currentSrc + '")'
+    img.src = link.href
     img.loading = 'eager'
     img.draggable = false
     media.replaceChildren(img)

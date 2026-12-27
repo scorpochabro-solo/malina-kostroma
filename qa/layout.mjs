@@ -11,7 +11,11 @@ const sizes = [
 ]
 try {
   await page.goto(localURL, { waitUntil: 'load' })
-  await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    // Include all three cover images in layout checks, even the on-demand ones.
+    for (const slide of document.querySelectorAll('.hero-photo')) slide.loading = 'eager'
+  })
   const issues = []
   for (const [width, height] of sizes) {
     await page.setViewportSize({width,height})
@@ -23,7 +27,7 @@ try {
       const overlaps = (a,b) => {if (intersects(rect(a),rect(b))) errors.push(a+' overlaps '+b)}
       if (document.documentElement.scrollWidth > innerWidth + 1) errors.push('horizontal overflow')
       if (rect('.hero').bottom - innerHeight > 30) errors.push('cover taller by ' + Math.round(rect('.hero').bottom-innerHeight))
-      if (rect('.hero-control').bottom > innerHeight + 1) errors.push('arrows cut off')
+      if (rect('.hero-control').bottom > innerHeight + 1) errors.push('thumbnail controls cut off')
       overlaps('.masthead','.hero-content')
       overlaps('.hero-control','.hero-content .button')
       overlaps('.hero-control','.scroll-seal')
@@ -51,6 +55,34 @@ try {
     })
     if (errors.length) issues.push({width,height,errors})
   }
-  console.log(sizes.length, 'viewports',issues)
+  await page.goto(new URL('reviews/',localURL).href,{waitUntil:'load'})
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({width,height})
+    const errors = await page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const rect = s => document.querySelector(s).getBoundingClientRect()
+      const errors = []
+      const letter = rect('.letter')
+      const headline = rect('h1')
+      const panel = rect('.feedback')
+      if (document.documentElement.scrollWidth > innerWidth + 1) errors.push('horizontal overflow')
+      if (headline.bottom > panel.top + 1 || headline.top < rect('.review-header').bottom)
+        errors.push('headline overlaps adjacent content')
+      if (headline.bottom > letter.top + letter.width * .19 && headline.right > letter.left + letter.width * .065)
+        errors.push('headline touches envelope')
+      if (rect('.return-home').bottom > letter.top + letter.width * .16) errors.push('back link overlaps image')
+      if (rect('.branches').width > panel.width || rect('.branches').height > 90) errors.push('studio selector')
+      const links = Array.from(document.querySelectorAll('.review-site')).filter(item => item.offsetWidth)
+      if (links.length !== 3) errors.push('missing links')
+      for (const el of [...links, ...document.querySelectorAll('.branches label'),document.querySelector('.draft-open')]) {
+        const {left,right,height} = el.getBoundingClientRect()
+        if (height < 43 || left < 0 || right > innerWidth) errors.push('touch target: '+el.className)
+      }
+      return errors
+    })
+    if (errors.length) issues.push({page:'reviews',width,height,errors})
+  }
+  console.log(sizes.length, 'viewports on homepage and reviews',issues)
   assert.equal(issues.length,0)
 } finally { await browser.close() }

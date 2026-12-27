@@ -55,7 +55,7 @@ export function palette() {
       console.warn('3D-просмотр недоступен, палитра работает в режиме образцов.', error)
       box.dataset.status = 'unavailable'
     }
-  }, { rootMargin: '1350px 0px' })
+  }, { rootMargin: '620px 0px' })
   observer.observe(box)
 
   function update(input: HTMLInputElement, initial = false) {

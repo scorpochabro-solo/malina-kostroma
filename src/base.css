@@ -1,0 +1,46 @@
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/cormorant-garamond';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+
+:root {
+  --pink: #f7d3dd;
+  --paper: #fffbf6;
+  --wine: #85092f;
+  --ink: #510c24;
+  --rule: rgb(101 10 38 / 26%);
+  --serif: 'Cormorant Garamond Variable', Georgia, serif;
+  --sans: 'Manrope Variable', Helvetica, Arial, sans-serif;
+  --edge: clamp(32px, 5.2vw, 154px);
+  --space: clamp(76px, 7.7vw, 160px);
+  --touch: 52px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  font-family: var(--sans);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, dl, dd, fieldset, dialog { margin: 0 }
+body { min-width: 300px }
+button, a, summary, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+button, a, summary { cursor: pointer; color: inherit; text-decoration: none }
+button, fieldset, dialog { padding: 0; border: 0 }
+button { font: inherit; background: none; letter-spacing: inherit }
+a, button { transition: color .35s ease, background-color .35s ease, border-color .35s ease }
+svg, img, canvas { display: block }
+picture { display: contents }
+svg { flex-shrink: 0; pointer-events: none; width: 1em; height: 1em }
+img { width: 100%; height: auto; object-fit: cover; user-select: none }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 6px }
+::selection { color: white; background: var(--wine) }
+.sr-only, .symbols, .skip:not(:focus) {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

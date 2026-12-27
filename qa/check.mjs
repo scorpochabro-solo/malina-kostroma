@@ -3,6 +3,7 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { preview } from 'vite'
 import { launch } from './browser.mjs'
+import { reviewFlow } from './reviews.mjs'
 
 const engine = process.env.ENGINE || 'chromium'
 const server = process.env.BASE_URL ? null : await preview({
@@ -85,19 +86,30 @@ async function completeFlow(mobile) {
   const id = mobile ? 'mobile' : 'desktop'
   const page = await visit(...(mobile ? [390,844] : [1440,900]))
   try {
+    const fetched = await page.evaluate(() => performance.getEntriesByType('resource')
+      .map(entry => new URL(entry.name).pathname.split('/').pop()))
+    assert.ok(!fetched.some(name => /^(orchid|cherry)(-\d+)?\.(webp|avif)$/.test(name)), 'Hidden hero images requested too early')
+    assert.equal(fetched.filter(name => /^hero(-\d+)?\.(webp|avif)$/.test(name)).length,1)
     await save(page, id + '-cover')
     if (mobile) {
       await page.locator('.burger').click()
       await page.waitForTimeout(540)
       await save(page, id + '-menu')
-      assert.equal(await page.locator('.menu-links a').count(),5)
+      assert.equal(await page.locator('.menu-links a').count(),6)
       await accessibility(page, 'menu')
       await page.keyboard.press('Escape')
     }
-    await page.locator('.hero-control .next').click()
-    await page.waitForTimeout(1150)
+    const looks = page.locator('.look')
+    assert.equal(await looks.count(), 3)
+    await looks.nth(1).click()
+    await page.locator('.scene-cream.is-active').waitFor()
     assert.match(await page.locator('#current-look').innerText(),/орхидея/)
-    await page.locator('.hero-control .previous').click()
+    assert.equal(await looks.nth(1).getAttribute('aria-pressed'),'true')
+    await looks.nth(1).press('ArrowRight')
+    await page.locator('.scene-lilac.is-active').waitFor()
+    assert.equal(await looks.nth(2).getAttribute('aria-pressed'),'true')
+    await looks.nth(2).press('Home')
+    await page.locator('.scene:first-child.is-active').waitFor()
     await page.waitForTimeout(1050)
     await page.locator('.hero [data-book]').click()
     await page.waitForTimeout(500)
@@ -188,6 +200,7 @@ async function completeFlow(mobile) {
     await page.waitForTimeout(300)
     await accessibility(page,id + ' site')
     console.log(id, 'all six sections, navigation, downloads, 3D controls OK')
+    await reviewFlow(page, { url, mobile, accessibility, save })
   } finally { await page.close() }
 }
 
@@ -217,6 +230,38 @@ async function delayedStartup() {
   } finally { await page.close() }
 }
 
+async function imageFallback() {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce'
+  })
+  page.setDefaultTimeout(7500)
+  try {
+    await page.route(/\/images\/(hero|orchid|cherry|letter)-\d+\.avif$/, route => route.abort('failed'))
+    await page.route('**/images/cherry.webp', route => route.abort('failed'))
+    await page.goto(url.href, { waitUntil: 'load', timeout: 35000 })
+    const verifyPhoto = async (selector, name) => {
+      await page.waitForFunction(([selector, path]) => {
+        const image = document.querySelector(selector)
+        return image?.currentSrc.endsWith(path) && image.naturalWidth > 0
+      }, [selector, '/images/' + name + '.webp'])
+    }
+    await verifyPhoto('.scene.is-active img', 'hero')
+    const buttons = page.locator('.look')
+    await buttons.nth(1).tap()
+    await verifyPhoto('.scene.is-active img', 'orchid')
+    await buttons.nth(2).tap()
+    await page.locator('#current-look.unavailable').waitFor()
+    await verifyPhoto('.scene.is-active img', 'orchid')
+    await page.unroute('**/images/cherry.webp')
+    await buttons.nth(2).tap()
+    await verifyPhoto('.scene.is-active img', 'cherry')
+    assert.equal(await page.locator('#current-look.unavailable').count(), 0)
+    await page.goto(new URL('reviews/',url).href)
+    await verifyPhoto('.letter img', 'letter')
+    console.log('AVIF failure, WebP fallback and retry after reconnection OK')
+  } finally { await page.close() }
+}
+
 async function limits() {
   const page = await visit(768,1024,'reduce')
   await go(page, 'palette')
@@ -237,6 +282,7 @@ async function limits() {
 }
 
 try {
+  await imageFallback()
   await delayedStartup()
   await completeFlow(false)
   await completeFlow(true)

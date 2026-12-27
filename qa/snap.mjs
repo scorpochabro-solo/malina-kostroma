@@ -16,7 +16,7 @@ try {
     await page.waitForTimeout(1400)
     for (const part of parts.split(',')) {
       if (part === 'orchid' || part === 'cherry') {
-        await page.locator('.hero-control .next').click()
+        await page.locator('.look').nth(part === 'orchid' ? 1 : 2).click()
       } else {
         await page.locator('#' + part).evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
       }

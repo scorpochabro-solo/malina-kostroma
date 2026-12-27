@@ -1,48 +1,5 @@
-@import '@fontsource-variable/manrope';
-@import '@fontsource-variable/cormorant-garamond';
-@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import './base.css';
 
-:root {
-  --pink: #f7d3dd;
-  --paper: #fffbf6;
-  --wine: #85092f;
-  --ink: #510c24;
-  --rule: rgb(101 10 38 / 26%);
-  --serif: 'Cormorant Garamond Variable', Georgia, serif;
-  --sans: 'Manrope Variable', Helvetica, Arial, sans-serif;
-  --edge: clamp(32px, 5.2vw, 154px);
-  --space: clamp(76px, 7.7vw, 160px);
-  --touch: 52px;
-  --ease: cubic-bezier(.22, 1, .36, 1);
-  font-family: var(--sans);
-  font-weight: 500;
-  color: var(--ink);
-  background: var(--paper);
-  font-synthesis: none;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  -webkit-text-size-adjust: 100%;
-}
-* { box-sizing: border-box }
-body, h1, h2, h3, p, dl, dd, fieldset, dialog { margin: 0 }
-body { min-width: 300px }
-button, a, summary, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
-button, a, summary { cursor: pointer; color: inherit; text-decoration: none }
-button, fieldset, dialog { padding: 0; border: 0 }
-button { font: inherit; background: none; letter-spacing: inherit }
-a, button { transition: color .35s ease, background-color .35s ease, border-color .35s ease }
-svg, img, canvas { display: block }
-svg { flex-shrink: 0; pointer-events: none; width: 1em; height: 1em }
-img { width: 100%; height: auto; object-fit: cover; user-select: none }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 6px }
-::selection { color: white; background: var(--wine) }
-.sr-only, .symbols, .skip:not(:focus) {
-  position: absolute;
-  width: 1px; height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .skip:focus { z-index: 20; position: absolute; top: 16px; left: 16px; background: white; padding: 12px }
 h2, h3 { font-family: var(--serif); font-weight: 500; text-wrap: balance; color: var(--wine) }
 h2 { font-size: clamp(70px, 7.6vw, 172px); letter-spacing: -.047em; line-height: .96 }
@@ -110,6 +67,8 @@ html { scroll-behavior: smooth }
 .hero-photos { inset: 0 -1% -1% 0; z-index: -1; touch-action: pan-y pinch-zoom }
 .scene { visibility: hidden; background: var(--pink) }
 .scene.is-active { visibility: visible }
+/* Native lazy loading can skip the large hidden images until a visitor chooses a look. */
+.scene:not(.is-active) picture:has([loading="lazy"]) { display: none }
 .scene-cream { background: #f7e0d5 }
 .scene-lilac { background: #ebdbea }
 .hero-photo {
@@ -141,17 +100,45 @@ html { scroll-behavior: smooth }
   font-weight: 500; color: var(--ink); letter-spacing: -.042em;
 }
 .hero-content a { pointer-events: auto }
-.hero-control, .gallery-control, .lightbox-control { display: flex; gap: 12px; align-items: center }
-.hero-control { position: absolute; bottom: clamp(34px, 4.7svh, 80px); left: var(--edge) }
-.counter {
-  display: flex; gap: 14px; align-items: center; margin-left: 15px;
-  font-size: clamp(14px, 1.06vw, 20px); font-weight: 500; font-variant-numeric: tabular-nums;
+.gallery-control, .lightbox-control { display: flex; gap: 12px; align-items: center }
+.hero-control {
+  position: absolute; bottom: clamp(32px, 5svh, 80px); left: var(--edge);
+  display: flex; gap: clamp(22px, 2.2vw, 42px); align-items: center;
+  --thumb: clamp(50px, min(4.65vw, 7.5svh), 90px);
 }
-.counter span { font-weight: 750 }
-.counter i { background: rgb(133 9 47 / 26%); width: clamp(72px, 6vw, 134px); height: 1px; position: relative }
-.counter i::before {
-  content: ''; position: absolute; inset: -0.5px 0; height: 2px; width: 33.333%; background: var(--wine);
-  transform: translateX(var(--offset, 0%)); transition: transform .65s var(--ease);
+.looks { display: flex; gap: calc(var(--thumb) * .1); align-items: center }
+.look {
+  --turn: -8deg; --rise: 0px;
+  position: relative; width: var(--thumb); aspect-ratio: .81;
+  transform: translateY(var(--rise)) rotate(var(--turn)); color: var(--wine);
+  border: clamp(3px, .28vw, 6px) solid #fff9f1; border-radius: 6px;
+  background: #fff9f1; overflow: clip; box-shadow: 0 3px 9px #5c0b2129;
+  transition: transform .48s var(--ease), box-shadow .48s var(--ease), outline-color .32s;
+  outline: 1.5px solid transparent; outline-offset: 3px;
+  -webkit-user-select: none; user-select: none;
+}
+.look:nth-child(2) { --turn: 1deg }
+.look:last-child { --turn: 9deg }
+.look img {
+  pointer-events: none; position: absolute; height: 100%; inset: 0;
+  object-fit: cover; transform: scale(1.25); transition: transform .62s var(--ease);
+}
+.look:first-child img { transform-origin: 28% 42% }
+.look[aria-pressed="true"] {
+  --rise: -9%; z-index: 1; outline-color: var(--wine);
+  box-shadow: 0 6px 13px #640d2630;
+}
+.look:focus-visible { outline: 3px solid currentColor; outline-offset: 4px }
+.look[aria-busy="true"] { cursor: progress; outline-color: var(--wine) }
+@media (hover: hover) {
+  .look:hover { --rise: -15%; --turn: 0deg; z-index: 2; box-shadow: 0 8px 18px #640d2629 }
+  .look:hover img { transform: scale(1.4) }
+}
+#current-look { font: italic 550 clamp(21px, 1.8vw, 38px)/1.15 var(--serif); letter-spacing: -.025em }
+#current-look.unavailable {
+  position: absolute; bottom: calc(100% + 24px); left: 0; width: min(250px, 72vw); height: auto;
+  padding: 10px 14px; border-radius: 12px; clip-path: none; background: var(--paper);
+  font: 600 14px/1.35 var(--sans); box-shadow: 0 4px 16px #50011b1a;
 }
 .scroll-seal {
   position: absolute; right: var(--edge); bottom: max(4svh, 28px); display: grid; place-items: center;
@@ -183,7 +170,7 @@ html { scroll-behavior: smooth }
   .button:hover { background-color: #5b0520 }
   .button:hover svg, .text-link:hover svg { transform: translate(3px, -3px) }
   .text-link:hover svg:has([href="#download"]) { transform: translateY(3px) }
-  .circle:hover, .hero-control .circle:hover { background-color: var(--wine); border-color: var(--wine); color: white }
+  .circle:hover { background-color: var(--wine); border-color: var(--wine); color: white }
   .circle.next:hover svg { translate: 3px 0 }
   .circle.previous:hover svg { translate: -3px 0 }
   .circle.back:hover svg { translate: 0 -3px }
@@ -334,12 +321,19 @@ dd { flex-shrink: 0; white-space: nowrap; font-variant-numeric: tabular-nums }
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
   padding: clamp(64px, 6.8vw, 170px) var(--edge) clamp(64px, 6.8vw, 170px) clamp(58px, 7.6vw, 200px);
 }
-.studio-copy h2, .studio-copy a { color: var(--pink) }
+.studio-copy h2, .studio-copy .text-link { color: var(--pink) }
 .studio-copy h2 { margin: .34em 0 .4em; line-height: .83; font-size: clamp(82px, 8.6vw, 170px) }
 .studio-berry { width: clamp(36px, 3.3vw, 70px); height: auto; aspect-ratio: 64/72 }
 .studio-copy p { max-width: 25em; color: var(--paper) }
 .studio-copy p + p { margin-top: 1.15em }
-.studio-copy .text-link { margin-top: 1.7em }
+.studio-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 2vw; margin-top: 2em }
+.studio-actions .button {
+  background: var(--pink); color: var(--wine); font-size: clamp(15px, 1.15vw, 21px);
+  min-height: clamp(52px, 4vw, 76px); gap: 1.15em; padding-inline: 1.55em;
+}
+.studio-actions .button:focus-visible { outline-color: var(--pink) }
+.studio-actions .button:hover { background: var(--paper) }
+.studio-actions .button:hover svg { transform: translateX(4px) }
 .contacts { background: var(--pink); overflow: clip; padding-block: var(--space) var(--edge) }
 .contact-header { align-items: flex-end }
 .contact-header p { text-align: right; line-height: 1.4; padding-bottom: .35em }
@@ -396,7 +390,7 @@ dialog p { font-size: 16px; max-width: 25em; margin: 20px 0 32px }
   display: grid; grid-template-columns: 52% 48%; align-items: stretch;
   width: min(1020px, 96vw - 32px, 137svh); position: relative;
 }
-.lightbox-media { background-color: var(--pink); aspect-ratio: 4 / 5; overflow: hidden; touch-action: pan-y pinch-zoom }
+.lightbox-media { background: var(--pink) center / cover no-repeat; aspect-ratio: 4 / 5; overflow: hidden; touch-action: pan-y pinch-zoom }
 .lightbox-media img { height: 100%; -webkit-user-drag: none }
 .lightbox-info {
   padding: 70px 3.65vw 42px;
@@ -413,7 +407,7 @@ dialog p { font-size: 16px; max-width: 25em; margin: 20px 0 32px }
 
 @media (min-width: 1800px) {
   :root { --touch: 62px }
-  .hero-control, .gallery-control, .lightbox-control { gap: 18px }
+  .gallery-control, .lightbox-control { gap: 18px }
   .lightbox-info { padding-inline: 56px }
 }
 @media (min-aspect-ratio: 2/1) and (min-width: 1101px) {
@@ -450,7 +444,8 @@ dialog p { font-size: 16px; max-width: 25em; margin: 20px 0 32px }
   .burger span { width: 45%; height: 1.5px; background: currentColor }
   .hero { min-height: 580px }
   .scroll-seal { width: 88px }
-  .hero-control { bottom: 30px }
+  .hero-control { bottom: 30px; --thumb: 46px }
+  #current-look { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   .hero-content p { font-size: 21px }
   .services { grid-template-columns: 39% 56%; gap: 5% }
   .service-lead h2 { font-size: 8vw; white-space: normal }
@@ -479,7 +474,7 @@ dialog p { font-size: 16px; max-width: 25em; margin: 20px 0 32px }
   .hero-photo { --size: min(80vw, 72svh); right: -5vw; top: auto; bottom: 0 }
   .scene-cream .hero-photo { --size: min(73vw, 66svh); right: -8vw; top: auto; bottom: 0 }
   .scene-lilac .hero-photo { --size: min(76vw, 67svh); right: -7vw; top: auto; bottom: 0 }
-  .hero-control { bottom: 4.5% }
+  .hero-control { bottom: 4.5%; --thumb: clamp(50px, 6.8vw, 74px) }
 }
 @media (max-width: 700px) {
   :root { --edge: clamp(20px, 5.85vw, 38px); --touch: 44px; --space: clamp(60px, 14vw, 86px) }
@@ -500,9 +495,9 @@ dialog p { font-size: 16px; max-width: 25em; margin: 20px 0 32px }
   .hero-photo { --size: min(122vw, 61svh); top: auto; bottom: 0; right: -9vw }
   .scene-cream .hero-photo { --size: min(106vw, 59svh); top: auto; bottom: 0; right: -6vw }
   .scene-lilac .hero-photo { --size: min(114vw, 57svh); top: auto; bottom: 0; right: -9vw }
-  .hero-control { bottom: max(21px, env(safe-area-inset-bottom)); gap: 8px }
-  .hero-control .circle { background: rgb(255 246 247 / 56%); border-color: rgb(111 3 35 / 62%) }
-  .counter { display: none }
+  .hero-control { bottom: max(26px, env(safe-area-inset-bottom)); --thumb: clamp(44px, 11vw, 58px) }
+  .look { outline-offset: 2px; border-width: 2px; border-radius: 5px }
+  .looks { gap: 5px }
   .scroll-seal { width: 76px; bottom: max(18px, env(safe-area-inset-bottom)); right: 4vw }
   .scroll-seal .down { width: 43%; height: 43% }
   .ring-type { font-size: 11px }
@@ -540,6 +535,9 @@ dialog p { font-size: 16px; max-width: 25em; margin: 20px 0 32px }
   .studio-copy { position: relative; padding: 48px var(--edge) var(--space) }
   .studio-copy h2 { font-size: 15vw; margin: 0 0 30px; line-height: .88 }
   .studio-copy p { max-width: 32em }
+  .studio-actions { gap: 16px 20px; margin-top: 28px }
+  .studio-actions .button { font-size: 14px; padding-inline: 1.2em; gap: 12px; min-height: 47px }
+  .studio-actions .text-link { font-size: 14px }
   .studio-berry { position: absolute; top: 54px; right: var(--edge); width: 37px }
   .contact-header { align-items: flex-start; flex-direction: column; margin-bottom: 26px; gap: 18px }
   .contact-header p { text-align: left; padding: 0 }
@@ -572,7 +570,7 @@ dialog p { font-size: 16px; max-width: 25em; margin: 20px 0 32px }
   .hero-photo { --size: min(120vw, 55svh) }
   .scene-cream .hero-photo { --size: min(107vw, 53svh) }
   .scene-lilac .hero-photo { --size: min(114vw, 50svh) }
-  .hero-control { gap: 6px }
+  .hero-control { bottom: 23px }
   .masthead { gap: 14px }
   .header-phone { font-size: 13px }
   .header-phone svg { display: none }
@@ -581,7 +579,7 @@ dialog p { font-size: 16px; max-width: 25em; margin: 20px 0 32px }
   .lightbox-info { padding: 16px }
   .save-idea { gap: 6px; font-size: 13px }
   .lightbox-info h2 { font-size: 36px }
-  .social { font-size: 13px; gap: 15px }
+  .social { font-size: 13px; gap: 12px }
   .address h3 { font-size: 34px }
   .gallery h2 { font-size: 43px }
   summary { gap: 10px }
@@ -598,7 +596,7 @@ dialog p { font-size: 16px; max-width: 25em; margin: 20px 0 32px }
   .hero-content h1 { width: 42vw }
   .hero-content p { font-size: 19px; margin: 16px 0 22px }
   .hero-content .button { min-height: 46px; font-size: 14px }
-  .hero-control { bottom: 18px }
+  .hero-control { bottom: 18px; --thumb: 44px }
   .hero-photo { --size: min(55vw, 111svh); top: auto; bottom: -6vw; right: 0 }
   .scene-cream .hero-photo, .scene-lilac .hero-photo { --size: min(48vw, 104svh); top: auto; bottom: -6vw; right: -2vw }
   .scroll-seal { width: 73px; bottom: 18px }
@@ -632,6 +630,8 @@ dialog p { font-size: 16px; max-width: 25em; margin: 20px 0 32px }
   .hero-content p { font-size: 16px; margin-block: 12px 16px }
   .hero-content .button { min-height: 44px }
   .hero-control { bottom: 12px }
+  .look { aspect-ratio: 1; --turn: -5deg }
+  .look:last-child { --turn: 5deg }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0s !important; scroll-behavior: auto !important }

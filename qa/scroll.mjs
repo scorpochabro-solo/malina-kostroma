@@ -64,11 +64,11 @@ try {
   await page.goto(localURL, { waitUntil: 'load', timeout: 35000 })
   await page.waitForTimeout(1680)
   if (record) {
-    await page.locator('.hero-control .next').click()
+    await page.locator('.look').nth(1).click()
     await page.waitForTimeout(1450)
-    await page.locator('.hero-control .next').click()
+    await page.locator('.look').nth(2).click()
     await page.waitForTimeout(1430)
-    await page.locator('.hero-control .next').click()
+    await page.locator('.look').nth(0).click()
     await page.waitForTimeout(1210)
   }
   performanceData.push(await travel('#services'))
