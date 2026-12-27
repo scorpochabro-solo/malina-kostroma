@@ -5,14 +5,6 @@ import { all, find } from './ui'
 export function choreography() {
   const match = gsap.matchMedia()
   match.add('(prefers-reduced-motion: no-preference)', () => {
-    if (window.scrollY < 10 && !location.hash) {
-      gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity,clipPath' } })
-        .from('.hero-photos', { scale: 1.07, transformOrigin: 'right bottom', duration: 1.28 })
-        .from('.hero-content h1', { y: 30, clipPath: 'inset(-5% -5% 104% -5%)', duration: .85 }, .04)
-        .from('.hero-content p, .hero-content .button', { opacity: 0, y: 18, stagger: .08, duration: .65 }, .24)
-        .from('.masthead, .hero-control, .scroll-seal', { opacity: 0, duration: .67 }, .22)
-    }
-
     gsap.timeline({ scrollTrigger: {
       trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true
     } })

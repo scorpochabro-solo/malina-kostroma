@@ -163,6 +163,22 @@ html { scroll-behavior: smooth }
 .scroll-seal .down { width: 42%; height: 42%; transform: rotate(90deg); transition: translate .5s var(--ease) }
 @keyframes turn { to { transform: rotate(360deg) } }
 
+/* Let the cover enter on first paint, even if the script bundle is still in flight. */
+@keyframes cover-photo { from { scale: 1.07 } }
+@keyframes cover-logo {
+  from { translate: 0 30px; clip-path: inset(-5% -5% 104% -5%) }
+  to { translate: 0 0; clip-path: inset(-5%) }
+}
+@keyframes cover-copy { from { opacity: 0; translate: 0 18px } }
+@keyframes cover-fade { from { opacity: 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  .scene:first-child .hero-photo { animation: cover-photo 1.28s var(--ease) backwards }
+  .hero-content h1 { animation: cover-logo .85s var(--ease) .04s backwards }
+  .hero-content p, .hero-content .button { animation: cover-copy .65s var(--ease) .24s backwards }
+  .hero-content .button { animation-delay: .32s }
+  .masthead, .hero-control, .scroll-seal { animation: cover-fade .67s var(--ease) .22s backwards }
+}
+
 @media (hover: hover) {
   .button:hover { background-color: #5b0520 }
   .button:hover svg, .text-link:hover svg { transform: translate(3px, -3px) }

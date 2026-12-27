@@ -191,6 +191,32 @@ async function completeFlow(mobile) {
   } finally { await page.close() }
 }
 
+async function delayedStartup() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  let delayed = false
+  await page.route('**/assets/index-*.js', async route => {
+    delayed = true
+    await page.waitForTimeout(1400)
+    await route.continue()
+  })
+  try {
+    const response = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 35000 })
+    assert.equal(response.status(), 200)
+    assert.ok(delayed)
+    const logo = page.locator('.hero-content h1')
+    const visible = await logo.evaluate(async el => {
+      for (let frame = 0; frame < 14; frame++) {
+        await new Promise(resolve => requestAnimationFrame(resolve))
+        const style = getComputedStyle(el)
+        if (style.clipPath !== 'none' || style.opacity !== '1') return false
+      }
+      return true
+    })
+    assert.ok(visible, 'The logo disappeared after the deferred script loaded')
+    console.log('Stable cover on delayed script load OK')
+  } finally { await page.close() }
+}
+
 async function limits() {
   const page = await visit(768,1024,'reduce')
   await go(page, 'palette')
@@ -211,6 +237,7 @@ async function limits() {
 }
 
 try {
+  await delayedStartup()
   await completeFlow(false)
   await completeFlow(true)
   await limits()
